@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Http;
+using Jellyfin.Plugin.PopularTracks.Deezer;
 using Jellyfin.Plugin.PopularTracks.LastFm;
 using Jellyfin.Plugin.PopularTracks.Services;
 using MediaBrowser.Controller;
@@ -25,13 +26,12 @@ namespace Jellyfin.Plugin.PopularTracks.Registration
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("Jellyfin-PopularTracks/1.0 (+https://github.com/johnpc/jellyfin-plugin-popular-tracks)");
             });
 
-            serviceCollection.AddSingleton<ILastFmClient>(sp => new LastFmClient(
+            serviceCollection.AddSingleton<IArtistTopTracksSource>(sp => new DeezerTopTracksClient(
                 sp.GetRequiredService<IHttpClientFactory>(),
-                sp.GetRequiredService<ILogger<LastFmClient>>(),
-                () => Plugin.GetConfiguration().LastFmApiKey));
+                sp.GetRequiredService<ILogger<DeezerTopTracksClient>>()));
 
             serviceCollection.AddSingleton<IArtistTopTracksCache>(sp => new ArtistTopTracksCache(
-                sp.GetRequiredService<ILastFmClient>(),
+                sp.GetRequiredService<IArtistTopTracksSource>(),
                 () => TimeSpan.FromHours(Math.Max(1, Plugin.GetConfiguration().CacheTtlHours)),
                 () => DateTimeOffset.UtcNow));
 

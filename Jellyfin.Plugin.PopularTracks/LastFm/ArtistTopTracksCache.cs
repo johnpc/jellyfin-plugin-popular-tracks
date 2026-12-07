@@ -14,7 +14,7 @@ namespace Jellyfin.Plugin.PopularTracks.LastFm
     /// </summary>
     public sealed class ArtistTopTracksCache : IArtistTopTracksCache
     {
-        private readonly ILastFmClient _client;
+        private readonly IArtistTopTracksSource _client;
         private readonly Func<TimeSpan> _ttlProvider;
         private readonly Func<DateTimeOffset> _clock;
         private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.Ordinal);
@@ -25,7 +25,7 @@ namespace Jellyfin.Plugin.PopularTracks.LastFm
         /// <param name="client">The underlying Last.fm client.</param>
         /// <param name="ttlProvider">Supplies the current cache TTL from configuration.</param>
         /// <param name="clock">Supplies the current time (injectable for testing).</param>
-        public ArtistTopTracksCache(ILastFmClient client, Func<TimeSpan> ttlProvider, Func<DateTimeOffset> clock)
+        public ArtistTopTracksCache(IArtistTopTracksSource client, Func<TimeSpan> ttlProvider, Func<DateTimeOffset> clock)
         {
             _client = client;
             _ttlProvider = ttlProvider;

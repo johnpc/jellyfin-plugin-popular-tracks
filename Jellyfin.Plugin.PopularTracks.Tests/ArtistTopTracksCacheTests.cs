@@ -11,7 +11,7 @@ namespace Jellyfin.Plugin.PopularTracks.Tests
 {
     public class ArtistTopTracksCacheTests
     {
-        private readonly ILastFmClient _client = Substitute.For<ILastFmClient>();
+        private readonly IArtistTopTracksSource _client = Substitute.For<IArtistTopTracksSource>();
         private DateTimeOffset _now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
         private static IReadOnlyList<SimilarTrack> OneTrack()

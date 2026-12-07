@@ -21,6 +21,7 @@ namespace Jellyfin.Plugin.PopularTracks.Configuration
         /// <summary>
         /// Gets or sets the Last.fm API key used to read artist top-track popularity.
         /// </summary>
+        /// <remarks>No longer used: popularity comes from Deezer's public API. Kept so existing configuration files load.</remarks>
         public string LastFmApiKey { get; set; }
 
         /// <summary>
