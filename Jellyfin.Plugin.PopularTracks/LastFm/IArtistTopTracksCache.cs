@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 namespace Jellyfin.Plugin.PopularTracks.LastFm
 {
     /// <summary>
-    /// A caching layer over <see cref="ILastFmClient"/>. Artist top-tracks change slowly, so results
+    /// A caching layer over <see cref="IArtistTopTracksSource"/>. Artist top-tracks change slowly, so results
     /// are memoized per (normalized) artist for a configurable TTL — at most one Last.fm call per
     /// artist per window, keeping artist-page loads fast.
     /// </summary>

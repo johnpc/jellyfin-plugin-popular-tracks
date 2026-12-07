@@ -4,14 +4,14 @@
 
 # PopularTracks
 
-> Fixes the artist **"Popular"** track ordering in Jellyfin using real Last.fm popularity
+> Fixes the artist **"Popular"** track ordering in Jellyfin using real Deezer popularity
 > instead of your server's (usually meaningless) local play counts.
 
 On a self-hosted Jellyfin server nobody scrobbles, so `PlayCount` is ~0 for almost everything.
 That makes an artist's **"Popular"** row — which the clients build with
 `SortBy=PlayCount&SortOrder=Descending` — effectively random. PopularTracks transparently
 re-orders that one query by the artist's real
-[Last.fm `artist.getTopTracks`](https://www.last.fm/api/show/artist.getTopTracks) ranking, so the
+[Deezer's artist top-tracks](https://developers.deezer.com/api/artist/top) ranking (public API, no key), so the
 top songs are the songs the world actually plays.
 
 **No client changes.** The clients keep asking for `SortBy=PlayCount`; the server just returns a
@@ -26,12 +26,12 @@ better order.
    lists) is left completely untouched.
 3. Because Jellyfin applies the request's `Limit` in SQL **before** the plugin sees the result
    (so the native result is just the top-N by garbage PlayCount), the plugin **re-queries the
-   artist's full track set**, orders it by Last.fm rank, then re-applies the page's
+   artist's full track set**, orders it by Deezer rank, then re-applies the page's
    `StartIndex`/`Limit` itself.
-4. Tracks Last.fm doesn't rank fall to the bottom in their original order. Artists unknown to
-   Last.fm (or any network/key failure) **fail open** to the native result — you never get an
+4. Tracks Deezer doesn't rank fall to the bottom in their original order. Artists unknown to
+   Deezer (or any network failure) **fail open** to the native result — you never get an
    empty or broken list.
-5. Results are cached per-artist for a configurable TTL, so there's at most one Last.fm call per
+5. Results are cached per-artist for a configurable TTL, so there's at most one Deezer lookup per
    artist per window.
 
 ## Install
@@ -40,13 +40,11 @@ better order.
    `https://raw.githubusercontent.com/johnpc/jellyfin-plugin-popular-tracks/main/manifest.json`
 2. **Catalog → PopularTracks → Install**, then restart Jellyfin.
 3. **Dashboard → Plugins → PopularTracks**, paste your free
-   [Last.fm API key](https://www.last.fm/api/account/create), and Save.
 
 ## Configuration
 
 | Setting | Default | Purpose |
 |---|---|---|
-| Last.fm API Key | — | Required; reads artist popularity |
 | Enabled | on | Turn the re-ordering on/off without uninstalling |
 | Cache lifetime (hours) | 12 | How long a fetched artist top-tracks list is reused |
 
