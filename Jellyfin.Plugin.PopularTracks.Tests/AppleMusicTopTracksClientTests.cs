@@ -34,6 +34,16 @@ namespace Jellyfin.Plugin.PopularTracks.Tests
             tracks[1].Score.Should().BeApproximately(1d / 3d, 1e-9);
         }
 
+        [Fact]
+        public void ParseArtistId_IgnoresALeadingThe_SoARealArtistBeatsItsEmptyDuplicate()
+        {
+            const string Json = @"{""results"":{""artists"":{""data"":[
+                {""id"":""real"",""attributes"":{""name"":""The Goo Goo Dolls""}},
+                {""id"":""empty"",""attributes"":{""name"":""Goo Goo Dolls""}}]}}}";
+
+            AppleMusicParser.ParseArtistId(Json, "Goo Goo Dolls").Should().Be("real");
+        }
+
         [Theory]
         [InlineData("{}")]
         [InlineData(@"{""results"":{}}")]
