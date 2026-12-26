@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Http;
+using Jellyfin.Plugin.PopularTracks.AppleMusic;
 using Jellyfin.Plugin.PopularTracks.Deezer;
 using Jellyfin.Plugin.PopularTracks.LastFm;
 using Jellyfin.Plugin.PopularTracks.Services;
@@ -26,9 +27,18 @@ namespace Jellyfin.Plugin.PopularTracks.Registration
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("Jellyfin-PopularTracks/1.0 (+https://github.com/johnpc/jellyfin-plugin-popular-tracks)");
             });
 
-            serviceCollection.AddSingleton<IArtistTopTracksSource>(sp => new DeezerTopTracksClient(
+            serviceCollection.AddSingleton(sp => new AppleMusicApi(
                 sp.GetRequiredService<IHttpClientFactory>(),
-                sp.GetRequiredService<ILogger<DeezerTopTracksClient>>()));
+                () => AppleMusicCredentials.FromConfiguration(Plugin.GetConfiguration()),
+                () => DateTimeOffset.UtcNow,
+                sp.GetRequiredService<ILogger<AppleMusicApi>>()));
+
+            serviceCollection.AddSingleton<IArtistTopTracksSource>(sp => new ConfiguredTopTracksSource(
+                () => sp.GetRequiredService<AppleMusicApi>().IsConfigured,
+                new AppleMusicTopTracksClient(sp.GetRequiredService<AppleMusicApi>()),
+                new DeezerTopTracksClient(
+                    sp.GetRequiredService<IHttpClientFactory>(),
+                    sp.GetRequiredService<ILogger<DeezerTopTracksClient>>())));
 
             serviceCollection.AddSingleton<IArtistTopTracksCache>(sp => new ArtistTopTracksCache(
                 sp.GetRequiredService<IArtistTopTracksSource>(),
