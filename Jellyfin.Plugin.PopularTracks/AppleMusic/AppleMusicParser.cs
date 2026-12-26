@@ -23,11 +23,11 @@ namespace Jellyfin.Plugin.PopularTracks.AppleMusic
                 return null;
             }
 
-            var wanted = TrackNormalizer.NormalizeArtist(artist);
+            var wanted = NameKey(artist);
             string? first = null;
             foreach (var (id, attributes) in Resources(artists))
             {
-                if (string.Equals(TrackNormalizer.NormalizeArtist(ReadString(attributes, "name")), wanted, StringComparison.Ordinal))
+                if (string.Equals(NameKey(ReadString(attributes, "name")), wanted, StringComparison.Ordinal))
                 {
                     return id;
                 }
@@ -59,6 +59,15 @@ namespace Jellyfin.Plugin.PopularTracks.AppleMusic
             }
 
             return results;
+        }
+
+        // Apple also lists empty duplicates such as "Goo Goo Dolls" below the real "The Goo Goo Dolls",
+        // so a leading "The" must not decide which one matches.
+        private static string NameKey(string name)
+        {
+            const string Article = "the ";
+            var key = TrackNormalizer.NormalizeArtist(name);
+            return key.StartsWith(Article, StringComparison.Ordinal) ? key[Article.Length..] : key;
         }
 
         private static IEnumerable<(string Id, JsonElement Attributes)> Resources(JsonElement container)
