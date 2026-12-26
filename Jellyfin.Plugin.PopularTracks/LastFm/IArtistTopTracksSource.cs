@@ -5,7 +5,8 @@ using System.Threading.Tasks;
 namespace Jellyfin.Plugin.PopularTracks.LastFm
 {
     /// <summary>
-    /// An artist's most popular tracks, best first. Implemented over Deezer's public API
+    /// An artist's most popular tracks, best first. Implemented over Apple Music
+    /// (<see cref="AppleMusic.AppleMusicTopTracksClient"/>) and Deezer's public API
     /// (<see cref="Deezer.DeezerTopTracksClient"/>); Last.fm, the original source, put every method
     /// behind a paid "Pro" tier in late 2026.
     /// </summary>
